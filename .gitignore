@@ -1,0 +1,6 @@
+02 - Flutter/build/
+02 - Flutter/.dart_tool/
+02 - Flutter/.gradle/
+02 - Flutter/.idea/
+01 - Website/database/platform.sqlite*
+.DS_Store
