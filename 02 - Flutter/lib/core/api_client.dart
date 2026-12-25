@@ -1,14 +1,15 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'local_backend.dart';
 
 class ApiClient {
   static final ApiClient instance = ApiClient._();
   ApiClient._();
 
-  // عدّل هذا الرابط إلى رابط موقعك الحقيقي عند النشر (مثال: https://yoursite.com/api.php)
-  // القيمة الافتراضية 10.0.2.2 مخصصة لمحاكي Android للتواصل مع localhost:8080
-  String baseUrl = 'http://10.0.2.2:8080/api.php';
+  // الوضع الافتراضي 'local' يعمل كتطبيق متكامل بدون الحاجة لأي موقع أو استضافة!
+  // ويمكن مستقبلاً ربطه بأي خادم خارجي عبر كتابة رابط api.php في إعدادات الحساب.
+  String baseUrl = 'local';
   String token = '';
   Map<String, dynamic>? currentUser;
   Map<String, dynamic> settings = {};
@@ -29,7 +30,7 @@ class ApiClient {
   }
 
   Future<void> setBaseUrl(String url) async {
-    baseUrl = url.trim();
+    baseUrl = url.trim().isEmpty ? 'local' : url.trim();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('iraq3_api_url', baseUrl);
   }
@@ -52,6 +53,10 @@ class ApiClient {
     String query = '',
     Map<String, dynamic>? body,
   }) async {
+    if (baseUrl == 'local' || baseUrl.isEmpty) {
+      return LocalBackend.instance.handle(action, token: token, query: query, body: body);
+    }
+
     final uri = Uri.parse('$baseUrl?action=$action$query');
     final headers = <String, String>{
       'Accept': 'application/json',
